@@ -1,79 +1,116 @@
-# EW_ConfigScopeHints
+# experius/magento2-configscopehints
 
-This module shows information in the Store Configuration backend UI when a config field is overridden at more specific scope(s), along with information about these scope(s).
+Magento 2 admin module (`EW_ConfigScopeHints`) that augments **Stores → Configuration** with scope override hints. For each configuration field, it shows when the value differs at a more specific scope (website or store view), lists those scopes with links back to the same configuration section, and lets you expand each row to see the overridden value and when it was last saved.
+
+## Requirements
+
+| Dependency | Constraint (from `composer.json` / `module.xml`) |
+|------------|--------------------------------------------------|
+| PHP | Not specified in `composer.json` |
+| Magento Framework | `magento/framework: *` |
+| Magento Config | `magento/module-config: *` |
+| Module load order | `Magento_Config` (`etc/module.xml` sequence) |
 
 ## Installation
 
-This module can be installed manually or by using Composer (recommended).
-
-### Composer Installation
-
-Each of these commands should be run from the command line at the Magento 2 root.
+Run from the Magento 2 application root.
 
 ```bash
-# add this repository to your composer.json
-$ composer config repositories.magento2-configscopehints git https://github.com/experius/magento2-configscopehints.git
-
-# require module
-$ composer require experius/magento2-configscopehints
-
-# enable module
-$ php -f bin/magento module:enable EW_ConfigScopeHints 
-$ php -f bin/magento setup:upgrade
+composer require experius/magento2-configscopehints
+php bin/magento module:enable EW_ConfigScopeHints
+php bin/magento setup:upgrade
+php bin/magento cache:flush
 ```
 
-### Manual Installation
+If the package is not on Packagist for your project, add the Experius Git repository to `composer.json` (as in the [Experius package index](https://github.com/experius/magento2-configscopehints)) before `composer require`.
 
-First, download contents of this repo into `app/code/EW/ConfigScopeHints` using a command similar to the following in the Magento 2 root.
+### Manual installation
 
-```bash
-$ mkdir -p app/code/EW # create vendor directory
-$ wget https://github.com/experius/magento2-configscopehints/archive/master.zip # download zip of module contents
-$ unzip master.zip -d app/code/EW # unzip module into vendor directory
-$ mv app/code/EW/magento2-configscopehints-master app/code/EW/ConfigScopeHints # correct directory name
-$ rm master.zip # clean up zip file
-```
+Clone or copy this module into `app/code/EW/ConfigScopeHints`, then run the same `module:enable`, `setup:upgrade`, and `cache:flush` commands as above.
 
-Finally, enable module by running the following from the command line at the Magento 2 root.
+## Configuration
 
-```bash
-$ php -f bin/magento module:enable EW_ConfigScopeHints 
-$ php -f bin/magento setup:upgrade
-```
+This module defines **no** own settings: there is no `etc/adminhtml/system.xml` or `etc/config.xml`. After installation it is active on the standard system configuration UI:
 
-Sit back and enjoy!
+**Stores → Settings → Configuration** (`adminhtml_system_config_edit`).
 
-## Usage
+Behavior is automatic for configuration fields rendered through the standard `Magento\Framework\Data\Form\Element\Fieldset` form flow.
 
-After installing the module, when viewing a system configuration field, an alert icon and message will be shown below the field value if it has been overridden at a more specific scope.
+## Features and usage
 
-The icon is only shown when the value is overridden at a more specific scope than the current one – that is, if viewing at the default scope, overrides at the website or store view level are shown, but if viewing at the website level, only overrides below the currently selected website are shown.
+When you open a configuration section at **Default Config**, **Website**, or **Store View** scope:
 
-Along with the alert message, a detailed list of the exact scope(s) that override the value, with links directly to the store config for the current section at those scopes. Clicking an override hint row arrow will expand the row to also show the field's value at that scope.
+1. **Updated timestamp** — Below each eligible field, the module queries `core_config_data` and shows either `Updated at: <timestamp>` or `This is a system value`.
+2. **Override detection** — If child scopes use a different value than the scope you are editing, an orange admin notice icon and the message *“This config field is overridden at the following scope(s):”* appear in the field comment area.
+3. **Scope links** — Overriding **website** or **store view** entries link to the same configuration **section** at that scope (website or store parameter).
+4. **Value preview** — Click a scope row (`.override-scope`) to expand and show human-readable option labels where the config structure provides options (select/multiselect), the raw value otherwise, plus the `updated_at` hint for that scope.
+
+**Which overrides are shown**
+
+- At **default** scope: websites and store views whose values differ from the default (store views that only inherit the website value are not listed separately from the website).
+- At **website** scope: store views under that website whose values differ from the website value.
+- At **store view** scope: no child overrides are listed (there is no lower scope).
 
 ![Screenshot of system config scope hints module](https://ericisaweso.me/images/magento2-configscopehints-v3.1.png)
 
-## Compatibility and Technical Notes
+### Known limitations
 
-As of version 3.0.0 of this module has been tested against Magento 2.1.x. It's likely compatible with 2.0.x as well, but this is untested.
+**Magento core — MAGETWO-62648**
 
-> NOTE: For known compatibility with 2.0.x, check out version [2.1.0][2.1.0] of the module.
+On some Magento 2.1.x versions, viewing **website** scope can show false positives: if a value is overridden at the website, store views set to “Use Website” may still appear as overridden. See [magento/magento2#7943](https://github.com/magento/magento2/issues/7943).
 
-## Known Issues
+**Non-standard fieldset renderers**
 
-### MAGETWO-62648
+Groups that do not use the standard fieldset `addField` pipeline are skipped. Among core configuration, this includes:
 
-When used on Magento 2.1.3, the module can produce a false positive when viewing a website scope. If a given config value has been overridden at this website scope, any children store views which have "Use Website" set for the value will incorrectly show as being overridden. 
+- **Advanced → Advanced → Disable Modules Output**
+- **Sales → Payment Methods**
 
-This is a known [core bug][MAGETWO-62648].
+## Technical reference
 
-### Non-standard Fieldset Renderers
+### Plugins (`etc/di.xml`)
 
-Store config groups which use non-standard fieldset renderers are currently ignored. Of the native store config fields, the following exhibit this trait.
+| Plugin name | Type | Method | Implementation |
+|-------------|------|--------|----------------|
+| `ew_configscopehints` | `Magento\Framework\Data\Form\Element\Fieldset` | `aroundAddField` | `EW\ConfigScopeHints\Plugin\Framework\Data\Form\Element\Fieldset` (sort order `100`) |
 
-* Advanced -> Advanced -> Disable Modules Output
-* Sales -> Payment Methods
+The plugin appends HTML to each field’s `comment` when `field_config.path`, `field_config.id`, `scope`, and `scope_id` are present in the field config.
 
+### Helper
 
-[2.1.0]: https://github.com/ericthehacker/magento2-configscopehints/releases/tag/v2.1.0
-[MAGETWO-62648]: https://github.com/magento/magento2/issues/7943
+`EW\ConfigScopeHints\Helper\Data` — builds the website/store tree, compares scope config values, resolves display labels from the config structure, reads `updated_at` from `core_config_data`, and formats override hint markup.
+
+### Admin UI assets
+
+| Asset | Purpose |
+|-------|---------|
+| `view/adminhtml/layout/adminhtml_system_config_edit.xml` | Loads CSS and JS on the system config edit page |
+| `view/adminhtml/web/css/configscopehints.less` | Styles for hints, accordion rows, and timestamps |
+| `view/adminhtml/web/js/configscopehints.js` | Toggles `.override-value` visibility when clicking `.override-scope` |
+
+### Database
+
+No new tables or schema patches. The module **reads** existing rows in `core_config_data` (`path`, `scope`, `scope_id`, `updated_at`).
+
+### Not provided by this module
+
+- Console CLI commands
+- Cron jobs
+- Event observers
+- Class preferences
+- REST/GraphQL Web API
+- ACL resources beyond default admin access to Configuration
+
+## Uninstall
+
+```bash
+php bin/magento module:disable EW_ConfigScopeHints
+php bin/magento setup:upgrade
+composer remove experius/magento2-configscopehints
+```
+
+Remove `app/code/EW/ConfigScopeHints` instead if you installed manually. The module does not persist its own configuration entries in `core_config_data`.
+
+## Changelog
+
+Release history is in [CHANGELOG.md](CHANGELOG.md).
