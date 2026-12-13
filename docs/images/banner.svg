@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Config Scope Hints — Shows scope overrides and update times on system configuration fields.">
+  <title>Config Scope Hints</title>
+  <rect x="0" y="0" width="1280" height="320" rx="24" fill="#E3E3D6"/>
+  <g font-family="'NB International Pro', Manrope, 'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#0F0F10">
+    <text x="72" y="104" font-family="'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace" font-size="15" letter-spacing="2.4" fill="#0F0F10" fill-opacity="0.64">EXPERIUS · MAGENTO 2 MODULE</text>
+    <text x="72" y="182" font-size="64" font-weight="700" letter-spacing="-1.28">Config Scope Hints</text>
+    <text x="72" y="236" font-family="Manrope, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#0F0F10" fill-opacity="0.64">Shows scope overrides and update times on system configuration fields.</text>
+  </g>
+  <g transform="translate(1000 64)">
+    <rect x="0" y="0" width="192" height="192" rx="24" fill="#FFFFFF" stroke="#0F0F10" stroke-opacity="0.1" stroke-width="1.5"/>
+    <g fill="none" stroke="#0F0F10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M48 52 L144 52"/>
+      <path d="M64 96 L144 96" stroke-opacity="0.64"/>
+      <path d="M80 140 L144 140" stroke-opacity="0.38"/>
+      <circle cx="52" cy="52" r="6"/>
+      <circle cx="68" cy="96" r="6" stroke-opacity="0.64"/>
+      <circle cx="84" cy="140" r="6" stroke-opacity="0.38"/>
+      <path d="M58 58 L66 90" stroke-opacity="0.38"/>
+      <path d="M74 102 L82 134" stroke-opacity="0.38"/>
+    </g>
+  </g>
+</svg>

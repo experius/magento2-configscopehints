@@ -1,3 +1,5 @@
+![Config Scope Hints](docs/images/banner.svg)
+
 # experius/magento2-configscopehints
 
 Magento 2 admin module (`EW_ConfigScopeHints`) that augments **Stores → Configuration** with scope override hints. For each configuration field, it shows when the value differs at a more specific scope (website or store view), lists those scopes with links back to the same configuration section, and lets you expand each row to see the overridden value and when it was last saved.
